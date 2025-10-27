@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Text to Image Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .input-section {
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 40px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .prompt-card, .image-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        }
+
+        .prompt-card h3, .image-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .prompt-text {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4facfe;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .generated-image {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .generated-image:hover {
+            transform: scale(1.05);
+        }
+
+        .error-message {
+            background: #fff5f5;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #fc8181;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .history-section {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .history-item {
+            text-align: center;
+        }
+
+        .history-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .history-item img:hover {
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .result-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 AI Text-to-Image Generator</h1>
+            <p>Transform your words into stunning visual art powered by AI</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="textInput">✨ Describe your image:</label>
+                    <textarea 
+                        id="textInput" 
+                        class="text-input" 
+                        placeholder="Describe what you want to see... e.g., 'A magical forest with glowing mushrooms and fairy lights'"
+                    ></textarea>
+                </div>
+                
+                <button id="generateBtn" class="generate-btn">
+                    🚀 Generate Image
+                </button>
+            </div>
+
+            <div class="loading" id="loadingDiv">
+                <div class="spinner"></div>
+                <p>✨ Creating your masterpiece... This may take a moment!</p>
+            </div>
+
+            <div class="error-message" id="errorDiv"></div>
+
+            <div class="result-section" id="resultSection">
+                <h2>🎉 Your Generated Image</h2>
+                <div class="result-grid">
+                    <div class="prompt-card">
+                        <h3>📝 Original Text</h3>
+                        <div class="prompt-text" id="originalText"></div>
+                        
+                        <h3 style="margin-top: 20px;">🔮 Enhanced Prompt</h3>
+                        <div class="prompt-text" id="enhancedPrompt"></div>
+                    </div>
+                    
+                    <div class="image-card">
+                        <h3>🖼️ Generated Image</h3>
+                        <img id="generatedImage" class="generated-image" alt="Generated image" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <h2>📚 Recent Creations</h2>
+                <div class="history-grid" id="historyGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('textInput');
+            const generateBtn = document.getElementById('generateBtn');
+            const loadingDiv = document.getElementById('loadingDiv');
+            const errorDiv = document.getElementById('errorDiv');
+            const resultSection = document.getElementById('resultSection');
+            const originalText = document.getElementById('originalText');
+            const enhancedPrompt = document.getElementById('enhancedPrompt');
+            const generatedImage = document.getElementById('generatedImage');
+            const historyGrid = document.getElementById('historyGrid');
+
+            // Load history on page load
+            loadHistory();
+
+            generateBtn.addEventListener('click', function() {
+                const text = textInput.value.trim();
+                
+                if (!text) {
+                    showError('Please enter some text to generate an image!');
+                    return;
+                }
+
+                generateImage(text);
+            });
+
+            // Allow Enter key to trigger generation (Ctrl+Enter for new line)
+            textInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.ctrlKey && !e.shiftKey) {
+                    e.preventDefault();
+                    generateBtn.click();
+                }
+            });
+
+            function generateImage(text) {
+                // Show loading state
+                generateBtn.disabled = true;
+                generateBtn.textContent = '⏳ Generating...';
+                loadingDiv.style.display = 'block';
+                errorDiv.style.display = 'none';
+                resultSection.style.display = 'none';
+
+                fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Display results
+                        originalText.textContent = data.original_text;
+                        enhancedPrompt.textContent = data.enhanced_prompt;
+                        generatedImage.src = data.image_data;
+                        
+                        resultSection.style.display = 'block';
+                        
+                        // Reload history to show new image
+                        loadHistory();
+                        
+                        // Scroll to result
+                        resultSection.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        showError(data.error || 'Failed to generate image');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError('An error occurred while generating the image. Please try again.');
+                })
+                .finally(() => {
+                    // Hide loading state
+                    loadingDiv.style.display = 'none';
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = '🚀 Generate Image';
+                });
+            }
+
+            function showError(message) {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 5000);
+            }
+
+            function loadHistory() {
+                fetch('/history')
+                .then(response => response.json())
+                .then(data => {
+                    const images = data.images || [];
+                    historyGrid.innerHTML = '';
+                    
+                    images.slice(0, 8).forEach(image => { // Show last 8 images
+                        const historyItem = document.createElement('div');
+                        historyItem.className = 'history-item';
+                        
+                        const img = document.createElement('img');
+                        img.src = image.path;
+                        img.alt = 'Generated image';
+                        img.onclick = () => {
+                            // Open image in new tab
+                            window.open(image.path, '_blank');
+                        };
+                        
+                        historyItem.appendChild(img);
+                        historyGrid.appendChild(historyItem);
+                    });
+                    
+                    if (images.length === 0) {
+                        historyGrid.innerHTML = '<p style="text-align: center; color: #666; grid-column: 1 / -1;">No images generated yet. Create your first masterpiece! 🎨</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading history:', error);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
